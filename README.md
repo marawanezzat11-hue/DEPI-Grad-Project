@@ -16,4 +16,9 @@ This repository contains:
 
 ## Author
 
-Marwan Ezzat
+- Marwan Ezzat
+- Ghina Emad
+- Mariam Yosry
+- Ahmed Yasser
+- Basant Ekramy
+- Jana Hatem
