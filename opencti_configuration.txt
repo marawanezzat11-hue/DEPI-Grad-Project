@@ -1,0 +1,190 @@
+==============================================================
+   OPENCTI CTI PROJECT - FULL CONFIGURATION REFERENCE
+   Banking & Financial Sector APT Tracking - MENA Region
+   Date: May 2026
+==============================================================
+
+1. AWS EC2 INSTANCE DETAILS
+-------------------------------------------------------------
+Instance Name    : opentcti-server
+Instance ID      : i-086862c7f1e163745
+Instance Type    : t3.large
+vCPU             : 2
+RAM              : 8 GB
+Storage          : 60 GB (gp3 EBS)
+OS               : Ubuntu Server 24.04 LTS (HVM)
+AMI ID           : ami-05cf1e9f73fbad2e2
+Region           : us-east-1 (N. Virginia)
+Public IP        : 98.94.8.136
+Private IP       : 172.31.23.250
+Key Pair Name    : oopntcti.pem
+Security Group   : sg-07f3a8158ed7ccc26 (launch-wizard-1)
+
+INBOUND RULES:
+  - Port 22   (SSH)  : 0.0.0.0/0
+  - Port 8080 (HTTP) : 0.0.0.0/0
+
+AWS CREDITS:
+  - AWS Free Tier     : $99.82 remaining (expires Dec 3, 2026)
+  - EC2 Launch Credit : $20.00 remaining (expires Dec 3, 2026)
+  - Total Remaining   : $119.82
+
+COST ESTIMATE:
+  - t3.large cost: ~$0.083/hr when running
+  - ALWAYS STOP INSTANCE when not working to save credits!
+  - Stop via: EC2 Console > Instance State > Stop
+
+--------------------------------------------------------------
+2. SSH CONNECTION
+--------------------------------------------------------------
+From Windows PowerShell / CMD:
+  cd C:\Users\City_lap\Downloads
+  ssh -i "oopntcti.pem" ubuntu@98.94.8.136
+
+Recommended Method (No IP Issues):
+  AWS Console > EC2 > Instance > Connect > EC2 Instance Connect
+
+--------------------------------------------------------------
+3. SOFTWARE INSTALLED
+--------------------------------------------------------------
+  - Docker          : v29.4.3
+  - Docker Compose  : v5.1.3
+  - Git             : default Ubuntu package
+  - OpenCTI         : v7.260507.0 (latest)
+  - Elasticsearch   : v8.19.12
+  - RabbitMQ        : v4.2
+  - Redis           : v8.6.1
+  - MinIO           : latest
+
+--------------------------------------------------------------
+4. OPENCTI INSTALLATION PATH
+--------------------------------------------------------------
+  Location  : /home/ubuntu/opencti/
+  Config    : /home/ubuntu/opencti/.env
+  Docker    : /home/ubuntu/opencti/docker-compose.yml
+
+OPENCTI ACCESS:
+  URL       : http://98.94.8.136:8080
+  Email     : admin@opencti.io
+  Password  : admin123
+  API Token : f4ae2615-3961-4b87-bd39-a83e11f25e17
+
+--------------------------------------------------------------
+5. .ENV KEY CONFIGURATION VALUES
+--------------------------------------------------------------
+OPENCTI_ADMIN_EMAIL=admin@opencti.io
+OPENCTI_ADMIN_PASSWORD=admin123
+OPENCTI_ADMIN_TOKEN=f4ae2615-3961-4b87-bd39-a83e11f25e17
+APP__ENCRYPTION_KEY=[generated via: openssl rand -base64 32]
+ELASTIC_MEMORY_SIZE=4G
+OPENCTI_PORT=8080
+
+--------------------------------------------------------------
+6. DOCKER CONTAINERS RUNNING
+--------------------------------------------------------------
+  CONTAINER NAME                   STATUS
+  xtm-opencti-1                    Healthy
+  xtm-elasticsearch-1              Healthy
+  xtm-rabbitmq-1                   Healthy
+  xtm-redis-1                      Healthy
+  xtm-minio-1                      Healthy
+  xtm-rsa-key-generator-1          Healthy
+  xtm-worker-1/2/3                 Started
+  xtm-connector-mitre-1            Started
+  xtm-connector-alienvault-1       Started
+  xtm-connector-opencti-1          Started
+  xtm-connector-analysis-1         Started
+  xtm-connector-import-document-1  Started
+  xtm-connector-export-file-*      Started
+
+--------------------------------------------------------------
+7. CONNECTORS CONFIGURED
+--------------------------------------------------------------
+A) MITRE ATT&CK Connector
+   Status     : Active
+   Messages   : 11,000+ (auto-imported)
+   Data       : All APT groups, TTPs, techniques
+   Image      : opencti/connector-mitre:latest
+
+B) AlienVault OTX Connector
+   Status     : Active
+   API Key    : e864dc1c133eace8e7953f47cfa917fc2a33303188efb40d78a170a97674a2eb
+   URL        : https://otx.alienvault.com
+   Start Date : 2023-01-01
+   Image      : opencti/connector-alienvault:latest
+   Added via  : docker-compose.yml (manual entry)
+
+C) OpenCTI Datasets Connector
+   Status     : Active
+   Data       : Marking definitions, identities, locations
+
+--------------------------------------------------------------
+8. DATA IMPORTED
+--------------------------------------------------------------
+A) STIX2 Bundle - APT MENA Banking Report
+   File: apt_mena_banking_stix2.json
+
+   5 APT Intrusion Sets:
+     - MuddyWater (Iran/MOIS) - UAE, Saudi Arabia targets
+     - OilRig / APT34 (Iran)  - Saudi Arabia banking targets
+     - Fox Kitten (Iran)       - UAE, Saudi Arabia targets
+     - APT38 / BlueNoroff (N.Korea) - UAE banking/crypto
+     - DeathStalker (Mercenary) - Egypt, UAE, Saudi Arabia
+
+   7 Malware Families:
+     - POWERSTATS, StealthCache, GhostBackDoor (MuddyWater)
+     - POWBAT (OilRig)
+     - DownTroy (APT38)
+     - DarkMe, Janicab (DeathStalker)
+
+   6 Attack Patterns (MITRE TTPs):
+     - T1566.001  Spearphishing Attachment
+     - T1059.001  PowerShell Execution
+     - T1053.005  Scheduled Task Persistence
+     - T1555.003  Credentials from Browser
+     - T1565      Data Manipulation (SWIFT Fraud)
+     - T1505.003  Web Shell
+
+   10+ IOCs:
+     - MuddyWater: codefusiontech.org, promoverse.org
+     - MuddyWater IPs: 162.0.230.185, 209.74.87.100
+     - OilRig: go0gIe.com, 94.23.172.164
+     - APT38: bots.autoupdate.online, writeup.live
+     - DeathStalker IP: 176.223.165.196
+     - Multiple file hashes (SHA1, SHA256, MD5)
+
+B) Source of Intelligence Data:
+   - MITRE ATT&CK (auto via connector)
+   - AlienVault OTX (auto via connector)
+   - ChatGPT research report using:
+     CrowdStrike, Mandiant, Kaspersky,
+     Recorded Future, Group-IB sources
+
+--------------------------------------------------------------
+9. USEFUL COMMANDS
+--------------------------------------------------------------
+Check containers:     docker compose ps
+Start all:            cd ~/opencti && docker compose up -d
+Stop all:             cd ~/opencti && docker compose down
+Restart OpenCTI:      docker compose restart opencti
+View logs:            docker logs xtm-opencti-1 --tail 50
+Check memory:         free -h
+Check disk:           df -h
+Edit config:          nano ~/opencti/.env
+Edit compose file:    nano ~/opencti/docker-compose.yml
+
+--------------------------------------------------------------
+10. NEXT STEPS TO COMPLETE PROJECT
+--------------------------------------------------------------
+[ ] Import STIX2 JSON bundle into OpenCTI
+[ ] Build APT threat profiles (Threats > Intrusion Sets)
+[ ] Create correlation graphs (APTs > IOCs > Targets)
+[ ] Write SIGMA detection rules for each APT TTP
+[ ] Write YARA rules for malware families
+[ ] Document use cases (Analysis > Reports > Cases)
+[ ] Setup MISP integration (optional)
+
+--------------------------------------------------------------
+PROJECT : CTI Banking Sector APT Tracking - MENA Region
+TOOLS   : OpenCTI, AlienVault OTX, MITRE ATT&CK, STIX2
+==============================================================
