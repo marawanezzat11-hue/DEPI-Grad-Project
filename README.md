@@ -10,8 +10,8 @@ This repository contains:
 
 ## Files
 
-- APT_Banking_MENA_Documentation-1.docx
-- APT_Banking_MENA_Presentation (1).pptx
+- APT_Banking_MENA_Documentation.docx
+- APT_Banking_MENA_Presentation.pptx
 - OpenCTI_Configuration.txt
 
 ## Author
